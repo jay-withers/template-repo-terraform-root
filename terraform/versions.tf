@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.6"
+  required_version = ">= 1.9"
 
   required_providers {
     azurerm = {
@@ -10,7 +10,7 @@ terraform {
     # here explicitly so the module's full provider footprint is visible.
     random = {
       source  = "hashicorp/random"
-      version = ">= 3.3.2"
+      version = "~> 3.0"
     }
   }
 }

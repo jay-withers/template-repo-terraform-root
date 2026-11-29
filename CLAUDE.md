@@ -142,3 +142,11 @@ Terraform root module, which is the single source of truth for every
 jay-withers repo. A brand-new repo created from this template starts out with
 GitHub's defaults and picks up the same managed settings once it's added to
 that module's `var.repos` and applied.
+
+## Decisions not to re-litigate
+
+Changes considered and declined, one line each: what, why not, and what
+would change the answer. Reviews read this first, so they don't propose
+them again.
+
+- None yet.
