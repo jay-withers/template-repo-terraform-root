@@ -4,9 +4,10 @@ A GitHub repository template for an Azure Terraform root configuration (it
 starts as a module plus an example that consumes it), providing pinned tools
 (mise), Terraform pre-commit hooks (fmt, validate, tflint w/ the `azurerm` ruleset,
 terraform-docs, checkov), CI workflows, and Renovate dependency updates. The
-module scaffold creates an `azurerm_resource_group`, named via
-[Azure/naming/azurerm](https://registry.terraform.io/modules/Azure/naming/azurerm/latest)
-— replace/extend it with real resources as the module grows.
+module scaffold creates an `azurerm_resource_group`, named in
+`terraform/locals.naming.tf` (`rg-<env>-<4 random characters>`, the formula of
+the archived Azure/naming module written out, so nothing comes from the
+Terraform Registry) — replace/extend it with real resources as the module grows.
 
 ## Getting started
 
@@ -101,12 +102,10 @@ lints every directory under `terraform/` with `.tf` files (the module and
 `terraform/examples/basic/`, and any future example) since tflint doesn't
 recurse into subdirectories the way Checkov does.
 
-Checkov does *not* run with `--download-external-modules` — it was tried, but
-cost ~15s per invocation regardless of caching (checkov's own graph-building
-overhead, not network time) for zero benefit, since `Azure/naming/azurerm` has
-no resources of its own to find. Checkov logs a harmless "Failed to download
-module" warning as a result; revisit if the module tree grows to include
-modules with real resources.
+Checkov does *not* run with `--download-external-modules`: the scaffold calls
+no external module, and the flag cost ~15s per invocation regardless of
+caching. A module you add must be a git source pinned by commit
+SHA, never a registry module; revisit the flag if one brings real resources.
 
 ## Tags and resource protection
 
@@ -182,7 +181,8 @@ that module's `var.repos` and applied.
 mise.toml              # pinned tool versions: terraform, tflint, terraform-docs, checkov, pre-commit
 terraform/
   versions.tf          # required_version / required_providers
-  main.tf              # resources (azurerm_resource_group, named via Azure/naming/azurerm)
+  main.tf              # resources (azurerm_resource_group + the names' random part)
+  locals.naming.tf     # resource names: <abbreviation>-<suffix>, cut to Azure's limit
   locals.tf            # local values (e.g. default tags)
   variables.tf         # inputs (environment, location, tags)
   outputs.tf           # outputs
