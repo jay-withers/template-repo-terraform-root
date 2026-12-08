@@ -6,8 +6,7 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 4.0"
     }
-    # Transitive dependency of module.naming (Azure/naming/azurerm), declared
-    # here explicitly so the module's full provider footprint is visible.
+    # The random part of the resource names (locals.naming.tf).
     random = {
       source  = "hashicorp/random"
       version = "~> 3.0"

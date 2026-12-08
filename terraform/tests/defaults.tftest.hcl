@@ -7,8 +7,8 @@ mock_provider "azurerm" {}
 
 run "plan_with_defaults" {
   # apply (against the mocked provider, so no real Azure calls) rather than
-  # plan: the resource group's name comes from the naming module's random
-  # suffix, which isn't known until after apply.
+  # plan: the resource group's name carries a random part (locals.naming.tf),
+  # which isn't known until after apply.
   command = apply
 
   variables {
@@ -39,6 +39,46 @@ run "plan_with_defaults" {
   assert {
     condition     = azurerm_resource_group.this.tags["managed-by"] == "terraform"
     error_message = "resource group did not receive the default managed-by tag"
+  }
+}
+
+run "resource_group_name_is_rg_environment_and_a_four_character_unique_part" {
+  command = apply
+
+  variables {
+    environment = "prd"
+  }
+
+  assert {
+    condition     = can(regex("^rg-prd-[a-z][a-z0-9]{3}$", azurerm_resource_group.this.name))
+    error_message = "resource group name was not rg-<environment>-<letter + 3 lowercase alphanumerics>: ${azurerm_resource_group.this.name}"
+  }
+}
+
+run "resource_group_name_takes_its_unique_part_from_the_random_strings" {
+  command = apply
+  # Its own state: in the shared one, earlier runs have already created the
+  # random strings, so the overrides below would never be applied.
+  state_key = "seeded_random"
+
+  variables {
+    environment = "dev"
+  }
+
+  # Fixed random results stand in for the ones held in state.
+  override_resource {
+    target = random_string.first_letter
+    values = { result = "q" }
+  }
+
+  override_resource {
+    target = random_string.main
+    values = { result = "1w2e3r4t5y6u7i8o9p0asdfghjklzxcvbnmqwertyuiopasdfghjklzxcvbn" }
+  }
+
+  assert {
+    condition     = azurerm_resource_group.this.name == "rg-dev-q1w2"
+    error_message = "resource group name was not the Azure/naming name_unique formula: ${azurerm_resource_group.this.name}"
   }
 }
 

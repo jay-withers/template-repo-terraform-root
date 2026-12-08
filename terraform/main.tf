@@ -1,18 +1,25 @@
 # main.tf — module resources.
 
-module "naming" {
-  # checkov:skip=CKV_TF_1: Terraform Registry module pinned by semver
-  # (version below), not a git source — there's no commit hash to pin.
-  source  = "Azure/naming/azurerm"
-  version = "~> 0.4"
-  suffix  = [var.environment]
+# The random part of the names in locals.naming.tf.
+resource "random_string" "main" {
+  length  = 60
+  special = false
+  upper   = false
+  numeric = true
+}
+
+resource "random_string" "first_letter" {
+  length  = 1
+  special = false
+  upper   = false
+  numeric = false
 }
 
 resource "azurerm_resource_group" "this" {
-  name     = module.naming.resource_group.name_unique
+  name     = local.names.resource_group
   location = var.location
   tags     = local.tags
 }
 
 # Add further module resources below, then declare their inputs in
-# variables.tf and outputs in outputs.tf.
+# variables.tf, outputs in outputs.tf and names in locals.naming.tf.
