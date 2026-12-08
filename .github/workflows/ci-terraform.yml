@@ -23,7 +23,7 @@ jobs:
       pull-requests: read
     # TODO: re-pin to the released tag's SHA once jay-withers/workflows has cut
     # a release containing the validate-only terraform.yml.
-    uses: jay-withers/workflows/.github/workflows/terraform.yml@724fd624a4482148fc6273ca51ae41b7ae107b4c # v1.42.4
+    uses: jay-withers/workflows/.github/workflows/terraform.yml@749fac843a799004310d73bd08b6d663046ad08e # v1.42.5
     with:
       directories: '["terraform", "terraform/examples/basic"]'
       test-directories: '["terraform"]'
