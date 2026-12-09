@@ -1,6 +1,3 @@
-# main.tf — module resources.
-
-# The random part of the names in locals.naming.tf.
 resource "random_string" "main" {
   length  = 60
   special = false
@@ -20,6 +17,3 @@ resource "azurerm_resource_group" "this" {
   location = var.location
   tags     = local.tags
 }
-
-# Add further module resources below, then declare their inputs in
-# variables.tf, outputs in outputs.tf and names in locals.naming.tf.

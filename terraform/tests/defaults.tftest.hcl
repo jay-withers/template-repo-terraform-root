@@ -1,14 +1,7 @@
-# Module tests. The azurerm provider is mocked, so these run with no Azure
-# credentials — both locally (`make test`) and in CI (ci-terraform).
-#
-# Add `assert` blocks as the module grows; see the commented example below.
-
 mock_provider "azurerm" {}
 
 run "plan_with_defaults" {
-  # apply (against the mocked provider, so no real Azure calls) rather than
-  # plan: the resource group's name carries a random part (locals.naming.tf),
-  # which isn't known until after apply.
+  # apply, not plan: the name's random part is only known after apply.
   command = apply
 
   variables {
@@ -57,15 +50,13 @@ run "resource_group_name_is_rg_environment_and_a_four_character_unique_part" {
 
 run "resource_group_name_takes_its_unique_part_from_the_random_strings" {
   command = apply
-  # Its own state: in the shared one, earlier runs have already created the
-  # random strings, so the overrides below would never be applied.
+  # Its own state, or earlier runs' random strings would win over the overrides.
   state_key = "seeded_random"
 
   variables {
     environment = "dev"
   }
 
-  # Fixed random results stand in for the ones held in state.
   override_resource {
     target = random_string.first_letter
     values = { result = "q" }
@@ -133,11 +124,3 @@ run "custom_tags_merge_with_defaults" {
     error_message = "default environment tag should still be present when not overridden"
   }
 }
-
-# Add further assert blocks as the module grows; see the commented example
-# below.
-#
-# assert {
-#   condition     = output.name == var.name
-#   error_message = "output name did not match the requested name"
-# }
