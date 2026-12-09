@@ -1,5 +1,3 @@
-# variables.tf — module input variables.
-
 variable "environment" {
   description = "Deployment environment. Drives environment-specific behaviour (naming, sizing, etc.) as the module grows."
   type        = string
@@ -21,12 +19,3 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
-
-# Add further module input variables below.
-#
-# Example:
-#
-# variable "name" {
-#   description = "Name applied to created resources."
-#   type        = string
-# }
