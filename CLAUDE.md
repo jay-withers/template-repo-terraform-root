@@ -49,8 +49,10 @@ adding a new root config or growing the module, put new
 `variable`/`output`/`locals`/`data` blocks in the right file from the start
 rather than relying on a later cleanup pass.
 
-The module creates one resource, `azurerm_resource_group.this`, named via the
-`Azure/naming/azurerm` module (suffixed with `var.environment`) — replace/add
+The module creates one resource, `azurerm_resource_group.this`, named in
+`terraform/locals.naming.tf` (`rg-<env>-<4 random characters>`, the archived
+`Azure/naming` module's formula written out; never call a registry module, see
+factory's repo standard: a module must be a git source pinned by commit SHA) — replace/add
 to this as the module grows. Inputs: a required `environment`
 (`terraform/variables.tf`, validated to `dev`/`stg`/`prd`), `location`
 (defaults to `westeurope`), and `tags`. `tags` is merged with
@@ -99,7 +101,8 @@ Tests mock the `azurerm` provider (`mock_provider`), so `make test` and the
 `ci-terraform` test job run without Azure credentials. The
 `plan_with_defaults` test run uses `command = apply` (still against the mocked
 provider, so no real Azure calls) because the resource group's name depends on
-the naming module's random suffix, which isn't known until after apply.
+the random suffix from the two root `random_string`s, which isn't known until
+after apply.
 
 ## Commands
 
@@ -120,7 +123,7 @@ Commits must follow [Conventional Commits](https://www.conventionalcommits.org/)
 
 ## Pre-commit config
 
-Hooks are in `.pre-commit-config.yaml` at the repo root. The `no-commit-to-branch` hook blocks direct commits to `main`. `terraform_fmt`/`terraform_validate`/`terraform_docs` come from `antonbabenko/pre-commit-terraform`. TFLint and Checkov are run by local hooks instead of that repo's `terraform_tflint`/`terraform_checkov`: `scripts/tflint-per-env.sh` and `scripts/checkov-per-env.sh` each glob `terraform/environments/*.tfvars` and run their tool once per environment with `--var-file`, so rules that depend on concrete variable values (naming, tags, region-specific checks) are evaluated against what each environment actually deploys — dropping a new environment's tfvars in `terraform/environments/` picks it up automatically, no config change needed. `tflint-per-env.sh` also discovers every directory under `terraform/` containing `.tf` files (not just the module root) since tflint, unlike checkov, doesn't recurse — both scripts prune hidden directories (via `-name '.?*'`, not `-name .terraform` specifically) so any future tool cache directory is excluded too without code changes; don't switch that to `-name '.*'` — it also matches the find root `.` itself and silently prunes everything. `checkov-per-env.sh` deliberately does **not** pass `--download-external-modules` — it was tried (to scan resources created by registry modules like `Azure/naming/azurerm`), but cost ~15s per invocation regardless of caching (checkov's own graph-building overhead, not network time) for zero benefit here, since that module has no resources of its own. Checkov logs a harmless "Failed to download module" warning as a result. The other local hook, `check-tf-standards` (`scripts/check-tf-standards.sh`), enforces the file-layout standards described above.
+Hooks are in `.pre-commit-config.yaml` at the repo root. The `no-commit-to-branch` hook blocks direct commits to `main`. `terraform_fmt`/`terraform_validate`/`terraform_docs` come from `antonbabenko/pre-commit-terraform`. TFLint and Checkov are run by local hooks instead of that repo's `terraform_tflint`/`terraform_checkov`: `scripts/tflint-per-env.sh` and `scripts/checkov-per-env.sh` each glob `terraform/environments/*.tfvars` and run their tool once per environment with `--var-file`, so rules that depend on concrete variable values (naming, tags, region-specific checks) are evaluated against what each environment actually deploys — dropping a new environment's tfvars in `terraform/environments/` picks it up automatically, no config change needed. `tflint-per-env.sh` also discovers every directory under `terraform/` containing `.tf` files (not just the module root) since tflint, unlike checkov, doesn't recurse — both scripts prune hidden directories (via `-name '.?*'`, not `-name .terraform` specifically) so any future tool cache directory is excluded too without code changes; don't switch that to `-name '.*'` — it also matches the find root `.` itself and silently prunes everything. `checkov-per-env.sh` deliberately does **not** pass `--download-external-modules`: the scaffold calls no external module, and the flag cost ~15s per invocation regardless of caching (checkov's own graph-building overhead, not network time). The other local hook, `check-tf-standards` (`scripts/check-tf-standards.sh`), enforces the file-layout standards described above.
 
 ## CI
 
