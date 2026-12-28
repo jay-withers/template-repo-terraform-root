@@ -142,9 +142,10 @@ auth configured.
 - **ci-codeql**: CodeQL code scanning of the workflows.
 - **cd-tag**: a semver tag and release on every merge to `main`.
 - **cd-terraform**, **schedule-drift** and **manual-terraform-unlock** are
-  dormant until `terraform/backends/dev.hcl` exists. Then cd-terraform plans
-  dev on merge, opens a `terraform-pending` issue when the plan has changes,
-  and applies when run by hand from the Actions tab; schedule-drift plans
+  dormant until `terraform/backends/dev.hcl` exists. Then cd-terraform
+  applies dev on merge; a plan that deletes or replaces anything opens a
+  `terraform-pending` issue instead and waits for a run by hand from the
+  Actions tab. schedule-drift plans
   nightly and records drift; manual-terraform-unlock releases a stuck state
   lock. Only dev is ever applied.
 
@@ -158,7 +159,7 @@ To make a repo created from this template deploy for real:
    environment.
 2. Make `terraform/` the root module (provider block, `backend "azurerm" {}`)
    and add `terraform/backends/dev.hcl`.
-3. Merge, then run cd-terraform to apply.
+3. Merge. cd-terraform applies it.
 
 The identity holds Contributor and conditioned RBAC Administrator on its own
 resource group(s) and Reader on the subscription, so role assignments outside
@@ -207,7 +208,7 @@ commitlint.config.js
     ci-terraform.yml   # validate module + example, terraform test (no credentials)
     ci-codeql.yml      # CodeQL over the workflows
     cd-tag.yml         # auto-tags on merge to main (semver patch bump)
-    cd-terraform.yml   # plans dev on merge, applies on manual run; dormant until terraform/backends/dev.hcl exists
+    cd-terraform.yml   # applies dev on merge unless it deletes; dormant until terraform/backends/dev.hcl exists
     schedule-drift.yml # nightly drift plan; dormant likewise
     manual-terraform-unlock.yml  # releases a stuck state lock; dormant likewise
 renovate.json          # automated dependency updates
